@@ -1,18 +1,45 @@
 # ProjectTrack API
 
+**Autor:** Gabriel Pinheiro Silveira
+
+**Disciplina:** Desenvolvimento Full Stack Básico da PUC-Rio
+
+O ProjectTrack surgiu da experiência profissional do autor com gerenciamento de projetos e da necessidade de acompanhar prazos e definir prioridades no dia a dia.
+
 API de uso local e individual para organizar projetos, identificar atrasos e selecionar prioridades. Desenvolvida com Python 3.12, Flask, Flask-RESTX, Flask-CORS e SQLite.
 
-## Execução no Windows
+## Instalação no Windows
 
-Abra o PowerShell na pasta deste repositório com Python 3.12 instalado.
+Instale o Git e o Python 3.12 com pip. Confira a versão com `python --version`. A API pode ser executada sozinha.
+
+No PowerShell, abra a pasta onde deseja guardar os projetos. Execute apenas o comando de clonagem de cada repositório que ainda não tiver baixado.
 
 ```powershell
+git clone https://github.com/bielsilveira/projecttrack-api.git
+git clone https://github.com/bielsilveira/projecttrack-front.git
+```
+
+Mantenha `projecttrack-api` e `projecttrack-front` lado a lado na mesma pasta para executar o teste integrado.
+
+Crie o ambiente virtual dentro de `projecttrack-api` e instale as dependências da API.
+
+```powershell
+Set-Location .\projecttrack-api
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+## Execução
+
+Sempre que quiser iniciar a API, abra o PowerShell em `projecttrack-api` e execute o comando abaixo. O caminho aponta diretamente para o Python do ambiente virtual, dispensando a ativação manual.
+
+```powershell
 .\.venv\Scripts\python.exe app.py
 ```
 
-No workspace preparado, basta executar `..\.venv\Scripts\python.exe app.py`. Deixe o terminal aberto. Encerre com Ctrl+C. A aplicação cria projects.db ao lado de app.py e mantém os dados entre execuções. O Git ignora esse arquivo.
+Mantenha o terminal aberto. Acesse o [Swagger UI](http://127.0.0.1:5000/docs/) para verificar a API. Para usar a interface, abra `projecttrack-front/index.html` diretamente no navegador. Encerre a API com Ctrl+C.
+
+O SQLite cria `projects.db` ao lado de `app.py` e preserva os dados entre execuções. O Git ignora esse arquivo.
 
 ## Contrato
 
@@ -36,17 +63,33 @@ Envie os quatro campos em JSON no POST e PUT.
 
 O título aceita 1 a 100 caracteres com conteúdo. Use uma data válida AAAA-MM-DD, prioridade Alta, Média ou Baixa e situação Planejado, Em andamento ou Concluído. O resumo considera atrasadas as pendências anteriores ao dia local do servidor. Dados inválidos retornam 400 e um id inexistente retorna 404.
 
-## Verificação
+## Testes automatizados
 
-Com o servidor parado e os repositórios irmãos chamados backend e frontend, execute na pasta backend. Os testes usam bancos temporários. O teste de navegador exige Edge instalado e porta 5000 livre.
+Execute os comandos em `projecttrack-api` após a instalação. Os testes usam bancos temporários.
+
+### Testes unitários
+
+O módulo `unittest` já acompanha o Python. O arquivo `test_app.py` verifica validação, persistência, respostas de erro, resumo e ordenação.
 
 ```powershell
 .\.venv\Scripts\python.exe -m unittest -v
+```
+
+### Teste integrado no navegador
+
+Instale o Microsoft Edge e mantenha `projecttrack-front/index.html` na estrutura indicada acima. Pare a API com Ctrl+C para liberar a porta 5000. Instale o Playwright no mesmo ambiente virtual uma única vez.
+
+```powershell
 .\.venv\Scripts\python.exe -m pip install playwright==1.66.1
+```
+
+Execute o teste com o comando abaixo.
+
+```powershell
 .\.venv\Scripts\python.exe browser_test.py
 ```
 
-No ambiente compartilhado preparado, substitua o prefixo `.\.venv` por `..\.venv`. test_app.py cobre validação, persistência, erros, resumo e ordenação. browser_test.py usa os controles do Swagger e do frontend aberto por arquivo.
+O script inicia a API temporariamente, executa as sete operações no Swagger e abre o `index.html` via `file://` no Edge em segundo plano. Verifica as requisições da interface e os resultados das ações. Uma execução bem-sucedida termina sem erros e exibe as respostas HTTP no terminal.
 
 ## Limites
 

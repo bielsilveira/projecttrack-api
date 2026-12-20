@@ -39,7 +39,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     seen = set()
     page.on("response", lambda r: seen.add((r.request.method.lower(), r.url.split("/projects")[-1], r.status)))
     page.on("dialog", lambda d: d.accept())
-    page.goto((root/"frontend"/"index.html").as_uri())
+    page.goto((root / "projecttrack-front" / "index.html").as_uri())
     assert page.url.startswith("file:")
     expect(page.locator("#total")).to_have_text("0")
     page.click("#new")
